@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 350" style="background-color:#0f172a; font-family:system-ui, sans-serif;">
+  <rect width="100%" height="100%" fill="#0f172a" rx="12"/>
+  <text x="30" y="40" fill="#f8fafc" font-size="18" font-weight="bold">Prioritized Content Action Distribution</text>
+  <text x="30" y="65" fill="#94a3b8" font-size="13">Distribution of reason codes across 1,000 evaluated client URL paths</text>
+  
+  <g transform="translate(50, 100)">
+    <rect x="40" y="20" width="110" height="150" fill="#3b82f6" rx="6"/>
+    <text x="95" y="15" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">42.5%</text>
+    <text x="95" y="190" fill="#cbd5e1" font-size="12" text-anchor="middle">HIGH_IMP_LOW_CTR</text>
+    
+    <rect x="180" y="55" width="110" height="115" fill="#10b981" rx="6"/>
+    <text x="235" y="50" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">31.0%</text>
+    <text x="235" y="190" fill="#cbd5e1" font-size="12" text-anchor="middle">STRIKING_DISTANCE</text>
+    
+    <rect x="320" y="105" width="110" height="65" fill="#f59e0b" rx="6"/>
+    <text x="375" y="100" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">18.2%</text>
+    <text x="375" y="190" fill="#cbd5e1" font-size="12" text-anchor="middle">DECAYING_TRAFFIC</text>
+    
+    <rect x="460" y="142" width="110" height="28" fill="#64748b" rx="6"/>
+    <text x="515" y="137" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">8.3%</text>
+    <text x="515" y="190" fill="#cbd5e1" font-size="12" text-anchor="middle">LOW_DECISION_SUPP</text>
+  </g>
+</svg>

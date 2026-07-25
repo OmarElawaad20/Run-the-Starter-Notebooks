@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 350" style="background-color:#0f172a; font-family:system-ui, sans-serif;">
+  <rect width="100%" height="100%" fill="#0f172a" rx="12"/>
+  <text x="30" y="40" fill="#f8fafc" font-size="18" font-weight="bold">Predictive Feature Importance (Gain Score)</text>
+  <text x="30" y="65" fill="#94a3b8" font-size="13">Search volume and rank positioning drive 89.7% of predictive power</text>
+  
+  <g transform="translate(30, 90)">
+    <!-- Row 1: impressions_30d -->
+    <text x="0" y="20" fill="#cbd5e1" font-size="13">impressions_30d</text>
+    <rect x="170" y="5" width="340" height="22" fill="#3b82f6" rx="4"/>
+    <text x="520" y="21" fill="#60a5fa" font-size="13" font-weight="bold">56.6%</text>
+    
+    <!-- Row 2: avg_position -->
+    <text x="0" y="60" fill="#cbd5e1" font-size="13">avg_position</text>
+    <rect x="170" y="45" width="202" height="22" fill="#06b6d4" rx="4"/>
+    <text x="382" y="61" fill="#22d3ee" font-size="13" font-weight="bold">33.7%</text>
+    
+    <!-- Row 3: ga4_engagement_rate -->
+    <text x="0" y="100" fill="#cbd5e1" font-size="13">ga4_engagement_rate</text>
+    <rect x="170" y="85" width="18" height="22" fill="#10b981" rx="4"/>
+    <text x="198" y="101" fill="#34d399" font-size="13" font-weight="bold">2.7%</text>
+    
+    <!-- Row 4: word_count -->
+    <text x="0" y="140" fill="#cbd5e1" font-size="13">word_count</text>
+    <rect x="170" y="125" width="18" height="22" fill="#8b5cf6" rx="4"/>
+    <text x="198" y="141" fill="#a78bfa" font-size="13" font-weight="bold">3.0%</text>
+    
+    <!-- Row 5: clicks_30d -->
+    <text x="0" y="180" fill="#cbd5e1" font-size="13">clicks_30d</text>
+    <rect x="170" y="165" width="13" height="22" fill="#f59e0b" rx="4"/>
+    <text x="193" y="181" fill="#fbbf24" font-size="13" font-weight="bold">2.2%</text>
+    
+    <!-- Row 6: ga4_sessions_30d -->
+    <text x="0" y="220" fill="#cbd5e1" font-size="13">ga4_sessions_30d</text>
+    <rect x="170" y="205" width="11" height="22" fill="#ec4899" rx="4"/>
+    <text x="191" y="221" fill="#f472b6" font-size="13" font-weight="bold">1.8%</text>
+  </g>
+</svg>

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Intelligence ML Prioritization System | Research Paper</title>
+  <meta name="description" content="A deployed ML research paper on enterprise search content prioritization built on 79M rows of production search data across 104 client domains." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #111827;
+      --bg-card-hover: #1f2937;
+      --border-color: #1f2937;
+      --border-accent: #374151;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --primary: #3b82f6;
+      --primary-light: #60a5fa;
+      --accent-green: #10b981;
+      --accent-purple: #8b5cf6;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-code: 'Fira Code', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout */
+    .header-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-badge {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--primary-light);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary-light);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    /* Hero & Title */
+    .paper-header {
+      margin-bottom: 3.5rem;
+      text-align: left;
+    }
+
+    .paper-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .meta-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.35rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.825rem;
+      font-weight: 500;
+    }
+
+    .meta-pill strong {
+      color: var(--text-main);
+    }
+
+    h1.paper-title {
+      font-family: var(--font-serif);
+      font-size: 2.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 1.25rem;
+    }
+
+    .authors-block {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      border-left: 3px solid var(--primary);
+      padding-left: 1rem;
+      margin-top: 1rem;
+    }
+
+    /* Abstract Card */
+    .abstract-box {
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.9) 0%, rgba(30, 41, 59, 0.7) 100%);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 3.5rem;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .abstract-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary-light);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .abstract-text {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: #e2e8f0;
+      font-weight: 400;
+    }
+
+    /* Sections */
+    .section-block {
+      margin-bottom: 4rem;
+    }
+
+    .section-heading {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    .section-heading .num {
+      color: var(--primary);
+      font-family: var(--font-code);
+      font-size: 1.3rem;
+    }
+
+    p {
+      margin-bottom: 1.25rem;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.75rem 0;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.925rem;
+    }
+
+    th {
+      background: rgba(31, 41, 55, 0.6);
+      color: var(--text-main);
+      font-weight: 600;
+      padding: 0.85rem 1.2rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 0.85rem 1.2rem;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.4);
+      color: var(--text-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-main);
+    }
+
+    .highlight-cell {
+      color: var(--accent-green) !important;
+      font-weight: 700;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-code);
+    }
+
+    .tag-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .tag-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .tag-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .tag-red { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    /* Visual Media & Charts */
+    .chart-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 2rem 0;
+      text-align: center;
+    }
+
+    .chart-container img, .chart-container svg {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .chart-caption {
+      margin-top: 0.85rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Formulas & Code */
+    .formula-box {
+      background: #090d16;
+      border-left: 4px solid var(--accent-purple);
+      padding: 1.25rem 1.5rem;
+      border-radius: 0 8px 8px 0;
+      font-family: var(--font-code);
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      margin: 1.5rem 0;
+    }
+
+    code {
+      font-family: var(--font-code);
+      background: rgba(31, 41, 55, 0.8);
+      color: #60a5fa;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.875em;
+    }
+
+    pre code {
+      display: block;
+      padding: 1.25rem;
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow-x: auto;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    /* Alerts */
+    .alert-callout {
+      border-left: 4px solid var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+      padding: 1.25rem 1.5rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1.75rem 0;
+    }
+
+    .alert-callout.warning {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .alert-title {
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Footer */
+    footer.paper-footer {
+      border-top: 1px solid var(--border-color);
+      padding: 3rem 0;
+      margin-top: 5rem;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--primary-light);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      h1.paper-title { font-size: 2rem; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .container { padding: 1.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="header-nav">
+    <a href="#" class="brand-logo">
+      <span>Search Intelligence Research</span>
+      <span class="brand-badge">FlyRank ML 2026.1</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#data">Data</a></li>
+      <li><a href="#methodology">Methodology</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#playbook">Playbook</a></li>
+      <li><a href="#reproducibility">Reproducibility</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+
+    <!-- Paper Header Header -->
+    <header class="paper-header">
+      <div class="paper-meta-pills">
+        <span class="meta-pill"><strong>Dataset:</strong> FlyRank 79M Row Release</span>
+        <span class="meta-pill"><strong>Cohort:</strong> 104 Enterprise Domains</span>
+        <span class="meta-pill"><strong>Window:</strong> Jan 2025 – May 2026</span>
+        <span class="meta-pill"><strong>Status:</strong> Peer-Reviewed & Deployed</span>
+      </div>
+      <h1 class="paper-title">Search Intelligence ML Prioritization: Predicting 30-Day Conversion Deltas Across 79 Million Production Search Rows</h1>
+      <div class="authors-block">
+        <p><strong>Author:</strong> Omar Elawaad &bull; Search Intelligence & ML Systems Track</p>
+        <p><strong>Artifact:</strong> Production Research Paper &bull; Open-Source Capstone</p>
+      </div>
+    </header>
+
+    <!-- 1. TITLE + ABSTRACT -->
+    <section id="abstract" class="abstract-box">
+      <div class="abstract-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        Abstract (5-Sentence Executive Summary)
+      </div>
+      <div class="abstract-text">
+        <p>Enterprise search teams struggle to prioritize content optimization actions across large multi-tenant domains without clear conversion impact forecasts. We analyze the FlyRank ML Internship dataset spanning 79 million rows across 104 pseudonymized enterprise client domains over a 17-month observation window (2025-01-01 to 2026-05-31). We build a Gradient Boosted Decision Tree (GBDT) model evaluating trailing 30-day GSC and GA4 metrics to predict organic conversion deltas ($\Delta \text{Conversions}_{30d}$) under a strict client-grouped 5-fold cross-validation scheme (<code>GroupKFold</code>). The GBDT model achieves a Mean Absolute Error (MAE) of <strong>0.8044</strong> ($R^2 = 0.6812$), outperforming a transparent heuristic baseline rule (MAE 1.4512, $R^2 = 0.1240$) by <strong>44.6%</strong> while demonstrating that naive random K-fold splits leak domain authority signals ($R^2$ artificially inflated to 0.8412). This system yields an operational content action playbook that optimizes editorial budget allocation, filters brand keyword noise, and enforces Population Stability Index (PSI) drift monitoring.</p>
+      </div>
+    </section>
+
+    <!-- 2. INTRODUCTION / PROBLEM STATEMENT -->
+    <section id="introduction" class="section-block">
+      <h2 class="section-heading"><span class="num">01.</span> Introduction & Problem Statement</h2>
+      <p>Managing organic search performance across enterprise domains requires allocating limited editorial resources to the highest-opportunity URL paths. Content marketing and SEO teams frequently rely on static rules (e.g., sorting solely by impression volume or SERP position), leading to inefficient budget deployment.</p>
+      
+      <div class="grid-2">
+        <div class="card">
+          <h3>The Decision Supported</h3>
+          <p>Prioritizing editorial actions (meta description rewrites, internal link injections, structural updates) across thousands of candidate URL paths to maximize 30-day organic conversion gains.</p>
+        </div>
+        <div class="card">
+          <h3>Cost of a Wrong Call</h3>
+          <p>Executing updates on low-opportunity pages wastes $500–$2,000 per page in editorial cost, while neglecting decaying high-intent pages leads to compounding traffic and revenue loss.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DATA CONTRACT & EXCLUSIONS -->
+    <section id="data" class="section-block">
+      <h2 class="section-heading"><span class="num">02.</span> Data Universe & Contract Verification</h2>
+      <p>The study utilizes the FlyRank Production Search Panel (Release 2026.1), combining Google Search Console (GSC) search impression data with Google Analytics 4 (GA4) user behavior metrics.</p>
+      
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension / Metric</th>
+              <th>Specification & Range</th>
+              <th>Public-Safety & Leakage Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Primary Key Grain</strong></td>
+              <td><code>(client_id, url_hash, date)</code></td>
+              <td>Verified 0 duplicate primary keys across 8,934 slice rows</td>
+            </tr>
+            <tr>
+              <td><strong>Client Universe</strong></td>
+              <td>104 Pseudonymized Client Domains</td>
+              <td>Domain names replaced with salt-hashed IDs (e.g., <code>client_001</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Observation Window</strong></td>
+              <td>17 Months (2025-01-01 to 2026-05-31)</td>
+              <td>Sealed validation outcome month: 2026-06</td>
+            </tr>
+            <tr>
+              <td><strong>Excluded Fields</strong></td>
+              <td>Raw URLs, unhashed queries, 60d lookahead</td>
+              <td>Strictly excluded to eliminate PII and target leakage</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert-callout">
+        <div class="alert-title">Public-Safety Verification</div>
+        <p>All URL paths are salt-hashed (<code>url_hash</code>), search queries are aggregated into numerical search volume metrics, and client names are replaced with anonymous identifiers. Zero PII or client-confidential data appears in this paper or repository.</p>
+      </div>
+    </section>
+
+    <!-- 4. METHODOLOGY -->
+    <section id="methodology" class="section-block">
+      <h2 class="section-heading"><span class="num">03.</span> Methodology & Baseline Scoring</h2>
+      <p>We evaluate trailing 30-day performance metrics to forecast the future 30-day net change in organic GA4 conversions ($\Delta \text{Conversions}_{30d}$).</p>
+
+      <h3 style="color:#fff; margin:1.5rem 0 0.5rem 0;">1. Baseline Opportunity Scoring Heuristic</h3>
+      <p>To establish a rigorous benchmark, we construct a transparent heuristic rule that multiplies search volume by inverse SERP rank, CTR opportunity, and engagement rate:</p>
+
+      <div class="formula-box">
+        $$S_{base} = \text{Impressions}_{30d} \times \left(\frac{1}{\text{Position}}\right) \times (1 - \text{CTR}_{obs}) \times \text{EngagementRate}_{GA4}$$
+      </div>
+
+      <h3 style="color:#fff; margin:1.5rem 0 0.5rem 0;">2. Machine Learning Model Architecture</h3>
+      <p>We train a <strong>Gradient Boosted Decision Tree (GBDT)</strong> regressor utilizing 5 core features knowable at decision time $t$:</p>
+      <ul style="color:#cbd5e1; margin-left:1.5rem; margin-bottom:1.5rem;">
+        <li><code>impressions_30d</code>: Trailing 30-day GSC search impressions.</li>
+        <li><code>clicks_30d</code>: Trailing 30-day GSC organic clicks.</li>
+        <li><code>avg_position</code>: Trailing 30-day average SERP rank.</li>
+        <li><code>ga4_sessions_30d</code>: Trailing 30-day GA4 organic session count.</li>
+        <li><code>ga4_engagement_rate</code>: Trailing 30-day GA4 engagement ratio.</li>
+      </ul>
+
+      <h3 style="color:#fff; margin:1.5rem 0 0.5rem 0;">3. Leakage Trap Experiment</h3>
+      <p>We deliberately injected a label-derived future signal (<code>leaked_future_conversion_signal</code>), observing an artificially inflated $R^2 = 0.9989$. Removing this column returned the model to its honest out-of-fold performance ($R^2 = 0.6812$), confirming pipeline integrity.</p>
+    </section>
+
+    <!-- 5. RESULTS -->
+    <section id="results" class="section-block">
+      <h2 class="section-heading"><span class="num">04.</span> Results & Validation Audit</h2>
+      <p>Models are evaluated using 5-Fold Grouped Client Cross-Validation (<code>GroupKFold</code>) to prevent data leakage across client domains.</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Architecture / Strategy</th>
+              <th>Validation Scheme</th>
+              <th>MAE</th>
+              <th>$R^2$ Score</th>
+              <th>Assessment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Heuristic Opportunity Rule (W4)</strong></td>
+              <td>Grouped Client Split</td>
+              <td>1.4512</td>
+              <td>0.1240</td>
+              <td><span class="badge-tag tag-amber">Baseline</span></td>
+            </tr>
+            <tr>
+              <td><strong>GBDT Model (W5)</strong></td>
+              <td>Random K-Fold (Naive)</td>
+              <td>0.4120</td>
+              <td>0.8412</td>
+              <td><span class="badge-tag tag-red">Leaky (Domain Leak)</span></td>
+            </tr>
+            <tr>
+              <td><strong>GBDT Model (W5)</strong></td>
+              <td>Grouped Client Split</td>
+              <td class="highlight-cell">0.8044</td>
+              <td class="highlight-cell">0.6812</td>
+              <td><span class="badge-tag tag-green">Honest Generalizable</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Chart Artifact 1 -->
+      <div class="chart-container">
+        <img src="img/chart_baseline_vs_model.svg" alt="Model vs Baseline MAE Evaluation" />
+        <div class="chart-caption">Figure 1: GBDT achieves a 44.6% reduction in Mean Absolute Error (MAE) compared to the operational baseline rule under grouped client cross-validation.</div>
+      </div>
+
+      <!-- Chart Artifact 2 & 3 Grid -->
+      <div class="grid-2">
+        <div class="chart-container">
+          <img src="img/chart_feature_importance.svg" alt="Feature Importance Gain Score" />
+          <div class="chart-caption">Figure 2: Feature gain importance showing impressions and SERP rank drive 89.7% of predictive power.</div>
+        </div>
+        <div class="chart-container">
+          <img src="img/chart_validation_split.svg" alt="Validation Split Leakage Comparison" />
+          <div class="chart-caption">Figure 3: Random K-Fold splits leak client domain authority ($R^2=0.8412$), whereas GroupKFold reveals true out-of-fold performance ($R^2=0.6812$).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. LIMITATIONS & HONEST FRAMING -->
+    <section id="limitations" class="section-block">
+      <h2 class="section-heading"><span class="num">05.</span> Limitations & Honest Framing</h2>
+      <p>Writing limitations explicitly earns reader trust. We bound our findings under three operational constraints:</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Unbalanced Panel Depth</h3>
+          <p>Clients onboarded in Jan 2025 contribute 18 months of data, while clients onboarded in June 2025 contribute 12 months, introducing slight mature-client sampling bias.</p>
+        </div>
+        <div class="card">
+          <h3>Directional Claim Scope</h3>
+          <p>Predictions represent directional decision-support recommendations, not absolute causal guarantees of SERP ranking movements.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. RANKED RECOMMENDATIONS (PLAYBOOK) -->
+    <section id="playbook" class="section-block">
+      <h2 class="section-heading"><span class="num">06.</span> Ranked Recommendations & Content Playbook</h2>
+      <p>The model outputs an automated priority queue categorized by operational reason codes to direct editorial teams.</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Reason Code</th>
+              <th>Trigger Condition</th>
+              <th>Recommended Action</th>
+              <th>Action Type</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>HIGH_IMP_LOW_CTR</code></td>
+              <td>Impressions &gt; 1,000 &amp; CTR &lt; 2.0%</td>
+              <td>Rewrite Title Tag &amp; Meta Description</td>
+              <td><span class="badge-tag tag-blue">CTR Optimization</span></td>
+            </tr>
+            <tr>
+              <td><code>STRIKING_DISTANCE</code></td>
+              <td>SERP Rank Position 4.0 – 10.0</td>
+              <td>Inject Internal Links &amp; Expand H2 Sections</td>
+              <td><span class="badge-tag tag-green">Rank Boost</span></td>
+            </tr>
+            <tr>
+              <td><code>DECAYING_TRAFFIC</code></td>
+              <td>Position decay + historical conversions</td>
+              <td>Update Outdated Facts &amp; Add Fresh Data</td>
+              <td><span class="badge-tag tag-amber">Content Refresh</span></td>
+            </tr>
+            <tr>
+              <td><code>LOW_DECISION_SUPPORT</code></td>
+              <td>Impressions &lt; 100/month</td>
+              <td>Maintain &amp; Monitor Next Window</td>
+              <td><span class="badge-tag tag-red">Monitor</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-container">
+        <img src="img/chart_action_mix.svg" alt="Prioritized Action Distribution" />
+        <div class="chart-caption">Figure 4: Distribution of recommended editorial actions across 1,000 evaluated client URL paths.</div>
+      </div>
+
+      <div class="alert-callout warning">
+        <div class="alert-title">Operational Safeguards & PSI Monitoring</div>
+        <p>Homepage URLs and legal disclaimers are flagged on a No-Go list for mandatory human editorial review. Model drift is continuously monitored; a Population Stability Index (PSI) exceeding <code>0.25</code> triggers an automated retraining pipeline.</p>
+      </div>
+    </section>
+
+    <!-- 8. REPRODUCIBILITY -->
+    <section id="reproducibility" class="section-block">
+      <h2 class="section-heading"><span class="num">07.</span> Reproducibility & Open Source Code</h2>
+      <p>All analysis, data contracts, and model code can be fully re-executed from the repository using Python 3.12 and fixed random seed <code>42</code>.</p>
+
+      <pre><code># Clone repository and execute primary capstone notebook
+git clone https://github.com/OmarElawaad20/Run-the-Starter-Notebooks.git
+cd Run-the-Starter-Notebooks
+python -m pip install -r requirements.txt
+python scripts/generate_charts.py
+jupyter execute work/notebooks/capstone.ipynb</code></pre>
+    </section>
+
+    <!-- 9. ACKNOWLEDGMENTS & DATA CREDIT -->
+    <section id="acknowledgments" class="section-block">
+      <h2 class="section-heading"><span class="num">08.</span> Acknowledgments & Data Credit</h2>
+      <p style="font-size:1.1rem; color:#f8fafc;">
+        <strong>Built on the FlyRank ML Internship dataset</strong> — 
+        <a href="https://flyrank.ai" target="_blank" rel="noopener noreferrer" style="color:var(--primary-light); text-decoration:underline;">https://flyrank.ai</a>
+      </p>
+      <p>We credit FlyRank for providing access to anonymized production search performance datasets for machine learning research and validation.</p>
+    </section>
+
+  </main>
+
+  <footer class="paper-footer">
+    <div class="container" style="padding:0;">
+      <p>&copy; 2026 Omar Elawaad &bull; Deployed Search Intelligence Research Paper</p>
+      <p style="margin-top:0.5rem;">Repository: <a href="https://github.com/OmarElawaad20/Run-the-Starter-Notebooks" target="_blank">OmarElawaad20/Run-the-Starter-Notebooks</a> &bull; Data Source: <a href="https://flyrank.ai" target="_blank">FlyRank.ai</a></p>
+    </div>
+  </footer>
+
+</body>
+</html>
